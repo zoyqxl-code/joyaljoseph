@@ -5,18 +5,12 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   // ===== LOADER =====
+  // Hide quickly after DOM is ready so slow external scripts/embeds never block opening
   const loader = document.getElementById('loader');
-  window.addEventListener('load', () => {
+  if (loader) {
     setTimeout(() => {
       loader.classList.add('hidden');
-    }, 800);
-  });
-
-  // Fallback in case load event already fired
-  if (document.readyState === 'complete') {
-    setTimeout(() => {
-      loader.classList.add('hidden');
-    }, 800);
+    }, 250);
   }
 
   // ===== NAVBAR SCROLL EFFECT =====
@@ -214,24 +208,76 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // ===== LAZY LOAD IFRAMES =====
-  // Only load iframes that are in viewport
-  const iframeElements = document.querySelectorAll('.project-thumbnail iframe, .venture-podcast-embed iframe');
-  
-  const iframeObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const iframe = entry.target;
-        if (iframe.dataset.src) {
-          iframe.src = iframe.dataset.src;
-        }
-        iframeObserver.unobserve(iframe);
+  // ===== DEFERRED HERO VIDEO =====
+  const heroIframe = document.querySelector('#heroVideoFrame iframe[data-src]');
+  if (heroIframe) {
+    const loadHeroVideo = () => {
+      if (!heroIframe.src) {
+        heroIframe.addEventListener('load', () => {
+          heroIframe.classList.add('loaded');
+        }, { once: true });
+        heroIframe.src = heroIframe.dataset.src;
       }
-    });
-  }, { rootMargin: '200px' });
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadHeroVideo, { timeout: 1000 });
+    } else {
+      setTimeout(loadHeroVideo, 300);
+    }
+  }
 
-  // For performance, we could convert src to data-src for non-hero iframes
-  // but since browsers handle lazy loading natively now, we just observe
+  // ===== YOUTUBE FACADES (CLICK-TO-LOAD) =====
+  // Loads lightweight thumbnails upfront and only creates heavy YouTube iframes on click
+  const facades = document.querySelectorAll('.yt-facade[data-video-id]');
+  facades.forEach(facade => {
+    const videoId = facade.dataset.videoId;
+    const title = facade.dataset.title || 'YouTube video';
+    const start = facade.dataset.start;
+
+    const thumb = document.createElement('img');
+    thumb.className = 'yt-facade-thumb';
+    thumb.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+    thumb.alt = title;
+    thumb.loading = 'lazy';
+
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'yt-play-btn';
+    playBtn.setAttribute('aria-label', `Play ${title}`);
+    playBtn.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
+    const extLink = document.createElement('a');
+    extLink.className = 'yt-external-link';
+    extLink.href = `https://www.youtube.com/watch?v=${videoId}${start ? `&t=${start}s` : ''}`;
+    extLink.target = '_blank';
+    extLink.rel = 'noopener noreferrer';
+    extLink.textContent = 'YouTube ↗';
+    extLink.setAttribute('aria-label', `Watch ${title} on YouTube`);
+    extLink.addEventListener('click', (e) => e.stopPropagation());
+
+    facade.appendChild(thumb);
+    facade.appendChild(playBtn);
+    facade.appendChild(extLink);
+
+    facade.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      const params = new URLSearchParams({
+        autoplay: '1',
+        rel: '0',
+        playsinline: '1'
+      });
+      if (start) params.set('start', start);
+
+      iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+      iframe.title = title;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+
+      facade.innerHTML = '';
+      facade.appendChild(iframe);
+    }, { once: true });
+  });
 
   // ===== PARALLAX SUBTLE EFFECT ON HERO =====
   const heroSection = document.getElementById('hero');
