@@ -11,11 +11,13 @@
     gtag('config', 'G-L4TR9GPP3N');
   </script>
   <!-- CookieHub -->
-  <script src="https://cdn.cookiehub.eu/c2/b6eeb30c.js"></script>
+  <script async src="https://cdn.cookiehub.eu/c2/b6eeb30c.js"></script>
   <script type="text/javascript">
   document.addEventListener("DOMContentLoaded", function(event) {
-    var cpm = {};
-    window.cookiehub.load(cpm);
+    if (window.cookiehub && typeof window.cookiehub.load === "function") {
+      var cpm = {};
+      window.cookiehub.load(cpm);
+    }
   });
   </script>
   <meta charset="UTF-8">
@@ -29,6 +31,7 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -112,14 +115,19 @@
       <div class="hero-video-area">
         <div class="hero-video-wrapper" id="heroVideoWrapper">
           <div class="hero-video-label">This is me</div>
-          <div class="hero-video-frame">
-            <iframe 
-              src="https://www.youtube.com/embed/eTeef27jm9w?autoplay=1&mute=1&loop=1&playlist=eTeef27jm9w&controls=0&showinfo=0&rel=0&playsinline=1" 
+          <div class="hero-video-frame" id="heroVideoFrame">
+            <img
+              class="hero-video-poster"
+              src="https://i.ytimg.com/vi/eTeef27jm9w/hqdefault.jpg"
+              alt="Joyal Joseph - Intro Video"
+            >
+            <iframe
+              data-src="https://www.youtube.com/embed/eTeef27jm9w?autoplay=1&mute=1&loop=1&playlist=eTeef27jm9w&controls=0&rel=0&playsinline=1"
               title="Joyal Joseph - Intro Video"
-              frameborder="0" 
-              allow="autoplay; encrypted-media" 
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
-              loading="lazy"
             ></iframe>
           </div>
           <button class="hero-video-unmute" id="heroVideoUnmute" title="Watch with sound">
@@ -161,7 +169,7 @@
         <!-- Featured: Nikon ZR Shoot -->
         <div class="project-card featured" data-category="videography" data-aos="fade-up">
           <div class="project-thumbnail">
-            <iframe src="https://www.youtube.com/embed/uJ6taCk3LWQ" title="Nikon ZR + RS3 Mini Video Shoot" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="uJ6taCk3LWQ" data-title="Nikon ZR + RS3 Mini Video Shoot"></div>
             <div class="project-overlay">
               <span class="project-tag">Cinematography · Gimbal</span>
             </div>
@@ -179,7 +187,7 @@
         <!-- Featured: Venture Navigator Podcast -->
         <div class="project-card featured" data-category="podcast" data-aos="fade-up" data-aos-delay="100">
           <div class="project-thumbnail">
-            <iframe src="https://www.youtube.com/embed/yNArH3UZ49w?start=3331" title="Venture Navigator Podcast" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="yNArH3UZ49w" data-start="3331" data-title="Venture Navigator Podcast"></div>
             <div class="project-overlay">
               <span class="project-tag">Podcast · Long-form</span>
             </div>
@@ -197,7 +205,7 @@
         <!-- Shorts Grid -->
         <div class="project-card" data-category="videography editing" data-aos="fade-up">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/e2wq6P8mmoY" title="GN5 Short" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="e2wq6P8mmoY" data-title="GN5 Short"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">GN5</h3>
@@ -207,7 +215,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="50">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/WmLnyfrq6BA" title="Sonos v3" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="WmLnyfrq6BA" data-title="Sonos v3"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Sonos v3</h3>
@@ -217,7 +225,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="100">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/mUrMwJpqvlE" title="Blossumup" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="mUrMwJpqvlE" data-title="Blossumup"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Blossumup</h3>
@@ -227,7 +235,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="150">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/awLNzQLCfy0" title="Blossumup 2" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="awLNzQLCfy0" data-title="Blossumup 2"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Blossumup (2)</h3>
@@ -237,7 +245,7 @@
 
         <div class="project-card" data-category="drone videography" data-aos="fade-up">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/3hoESm4DDxU" title="Farm Land v3" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="3hoESm4DDxU" data-title="Farm Land v3"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Farm Land v3</h3>
@@ -247,7 +255,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="50">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/EkQ881L8G7o" title="Denkanikottai v5" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="EkQ881L8G7o" data-title="Denkanikottai v5"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Denkanikottai v5</h3>
@@ -257,7 +265,7 @@
 
         <div class="project-card" data-category="drone videography" data-aos="fade-up" data-aos-delay="100">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/xTfQ9epsE38" title="Farm Land v1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="xTfQ9epsE38" data-title="Farm Land v1"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Farm Land v1</h3>
@@ -267,7 +275,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="150">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/B7Wrx6r5_lE" title="Chadanam v3" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="B7Wrx6r5_lE" data-title="Chadanam v3"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Chadanam v3</h3>
@@ -277,7 +285,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/4RjFA8X3pV8" title="Esyhascouetyard v4" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="4RjFA8X3pV8" data-title="Esyhascouetyard v4"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Esyhascouetyard v4</h3>
@@ -287,7 +295,7 @@
 
         <div class="project-card" data-category="editing vfx" data-aos="fade-up" data-aos-delay="50">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/xJu9DPQytCQ" title="444" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="xJu9DPQytCQ" data-title="444"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">444</h3>
@@ -297,7 +305,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="100">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/8aZF2deO1yM" title="V3" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="8aZF2deO1yM" data-title="V3"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">V3</h3>
@@ -307,7 +315,7 @@
 
         <div class="project-card" data-category="videography editing" data-aos="fade-up" data-aos-delay="150">
           <div class="project-thumbnail vertical">
-            <iframe src="https://www.youtube.com/embed/0mSacUvTg_s" title="Projects Showcase" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+            <div class="yt-facade" data-video-id="0mSacUvTg_s" data-title="Projects Showcase"></div>
           </div>
           <div class="project-info">
             <h3 class="project-title">Projects Showcase</h3>
@@ -663,7 +671,7 @@
       </div>
       <div class="venture-podcast" data-aos="fade-up">
         <div class="venture-podcast-embed">
-          <iframe src="https://www.youtube.com/embed/yNArH3UZ49w?start=3331" title="Venture Navigator Podcast" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+          <div class="yt-facade" data-video-id="yNArH3UZ49w" data-start="3331" data-title="Venture Navigator Podcast"></div>
         </div>
         <div class="venture-podcast-info">
           <span class="section-label">Featured On</span>
