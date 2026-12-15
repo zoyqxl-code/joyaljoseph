@@ -273,6 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  const isMobile = window.innerWidth <= 768 || navigator.maxTouchPoints > 0;
   const facades = document.querySelectorAll('.yt-facade[data-video-id]');
   const loadQueue = [];
   let isLoadingVideo = false;
@@ -322,6 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
         playsinline: 1,
         origin: window.location.origin
       };
+      if (isMobile && muted) playerVars.vq = 'small';
       if (start) playerVars.start = start;
 
       const player = new window.YT.Player(playerMount, {
@@ -340,11 +342,17 @@ document.addEventListener('DOMContentLoaded', () => {
             facade.querySelectorAll('.yt-play-btn').forEach(el => el.remove());
 
             if (muted) {
+              if (isMobile && typeof event.target.setPlaybackQuality === 'function') {
+                try { event.target.setPlaybackQuality('small'); } catch (_) {}
+              }
               event.target.mute();
               event.target.playVideo();
               unmutePill.classList.remove('hidden');
             } else {
               pauseOtherPlayers(event.target);
+              if (typeof event.target.setPlaybackQuality === 'function') {
+                try { event.target.setPlaybackQuality('default'); } catch (_) {}
+              }
               event.target.unMute();
               event.target.setVolume(100);
               event.target.playVideo();
@@ -357,6 +365,9 @@ document.addEventListener('DOMContentLoaded', () => {
               if (!event.target.isMuted()) {
                 unmutePill.classList.add('hidden');
                 pauseOtherPlayers(event.target);
+                if (typeof event.target.setPlaybackQuality === 'function') {
+                  try { event.target.setPlaybackQuality('default'); } catch (_) {}
+                }
               }
             }
           },
@@ -374,6 +385,9 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         pauseOtherPlayers(player);
         try {
+          if (typeof player.setPlaybackQuality === 'function') {
+            player.setPlaybackQuality('default');
+          }
           player.unMute();
           player.setVolume(100);
           player.playVideo();
