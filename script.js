@@ -211,24 +211,75 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== DEFERRED HERO VIDEO =====
   const heroIframe = document.querySelector('#heroVideoFrame iframe[data-src]');
   if (heroIframe) {
-    const loadHeroVideo = () => {
+    setTimeout(() => {
       if (!heroIframe.src) {
         heroIframe.addEventListener('load', () => {
           heroIframe.classList.add('loaded');
         }, { once: true });
         heroIframe.src = heroIframe.dataset.src;
       }
-    };
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(loadHeroVideo, { timeout: 1000 });
-    } else {
-      setTimeout(loadHeroVideo, 300);
-    }
+    }, 50);
   }
 
-  // ===== YOUTUBE FACADES (CLICK-TO-LOAD) =====
-  // Loads lightweight thumbnails upfront and only creates heavy YouTube iframes on click
+  // ===== YOUTUBE FACADES (AUTO-LOAD ON SCROLL + CLICK FALLBACK) =====
+  // Loads lightweight thumbnails upfront, then auto-loads & plays muted as you scroll into view
+  let ytPreconnected = false;
+  const warmYouTube = () => {
+    if (ytPreconnected) return;
+    ytPreconnected = true;
+    ['https://www.youtube.com', 'https://s.ytimg.com', 'https://www.google.com'].forEach(origin => {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = origin;
+      document.head.appendChild(link);
+    });
+  };
+
   const facades = document.querySelectorAll('.yt-facade[data-video-id]');
+  const loadFacade = (facade, muted = true) => {
+    if (facade.dataset.loaded === '1') return;
+    facade.dataset.loaded = '1';
+
+    warmYouTube();
+    facade.classList.add('loading');
+
+    const videoId = facade.dataset.videoId;
+    const title = facade.dataset.title || 'YouTube video';
+    const start = facade.dataset.start;
+
+    const iframe = document.createElement('iframe');
+    const params = new URLSearchParams({
+      autoplay: '1',
+      mute: muted ? '1' : '0',
+      rel: '0',
+      playsinline: '1'
+    });
+    if (start) params.set('start', start);
+
+    iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+    iframe.title = title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+
+    iframe.addEventListener('load', () => {
+      iframe.classList.add('loaded');
+      facade.classList.remove('loading');
+      facade.querySelectorAll('.yt-facade-thumb, .yt-play-btn, .yt-external-link').forEach(el => el.remove());
+    }, { once: true });
+
+    facade.appendChild(iframe);
+  };
+
+  const facadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        loadFacade(entry.target, true);
+        facadeObserver.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '200px 0px', threshold: 0.05 });
+
   facades.forEach(facade => {
     const videoId = facade.dataset.videoId;
     const title = facade.dataset.title || 'YouTube video';
@@ -259,24 +310,15 @@ document.addEventListener('DOMContentLoaded', () => {
     facade.appendChild(playBtn);
     facade.appendChild(extLink);
 
+    facade.addEventListener('pointerenter', warmYouTube, { once: true, passive: true });
+    facade.addEventListener('touchstart', warmYouTube, { once: true, passive: true });
+
     facade.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
-      const params = new URLSearchParams({
-        autoplay: '1',
-        rel: '0',
-        playsinline: '1'
-      });
-      if (start) params.set('start', start);
-
-      iframe.src = `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
-      iframe.title = title;
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.allowFullscreen = true;
-
-      facade.innerHTML = '';
-      facade.appendChild(iframe);
+      facadeObserver.unobserve(facade);
+      loadFacade(facade, false);
     }, { once: true });
+
+    facadeObserver.observe(facade);
   });
 
   // ===== PARALLAX SUBTLE EFFECT ON HERO =====
