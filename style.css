@@ -1,4 +1,4 @@
-/* ========================================
+\/* ========================================
    JOYAL JOSEPH — PORTFOLIO STYLES
    Dark theme, accent color, modern design
    ======================================== */
@@ -854,6 +854,70 @@ img, video, iframe {
   width: 100%;
   height: 100%;
   border: 0;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.yt-facade iframe.loaded {
+  opacity: 1;
+}
+
+.yt-unmute-pill {
+  position: absolute;
+  bottom: 0.65rem;
+  left: 0.65rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 10, 15, 0.82);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.yt-unmute-pill:hover {
+  background: var(--accent);
+  border-color: var(--accent-light);
+  transform: scale(1.04);
+}
+
+.yt-unmute-pill.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.yt-facade.loading .yt-play-btn {
+  background: var(--accent);
+  border-color: var(--accent-light);
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.yt-facade.loading .yt-play-btn svg {
+  display: none;
+}
+
+.yt-facade.loading .yt-play-btn::after {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: yt-spin 0.7s linear infinite;
+}
+
+@keyframes yt-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .project-tag {
