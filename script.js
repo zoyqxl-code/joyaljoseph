@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ===== YOUTUBE FACADES (AUTO-LOAD ON SCROLL + CLICK FALLBACK) =====
-  // Loads lightweight thumbnails upfront, then auto-loads & plays muted as you scroll into view
+  // Queues 1 video at a time as cards enter view so mobile browsers never stall
   let ytPreconnected = false;
   const warmYouTube = () => {
     if (ytPreconnected) return;
@@ -236,10 +236,19 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const facades = document.querySelectorAll('.yt-facade[data-video-id]');
-  const loadFacade = (facade, muted = true) => {
-    if (facade.dataset.loaded === '1') return;
-    facade.dataset.loaded = '1';
+  const loadQueue = [];
+  let isLoadingVideo = false;
 
+  const processQueue = () => {
+    if (isLoadingVideo || loadQueue.length === 0) return;
+    const { facade, muted } = loadQueue.shift();
+    if (facade.dataset.loaded === '1') {
+      processQueue();
+      return;
+    }
+
+    isLoadingVideo = true;
+    facade.dataset.loaded = '1';
     warmYouTube();
     facade.classList.add('loading');
 
@@ -262,23 +271,44 @@ document.addEventListener('DOMContentLoaded', () => {
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.allowFullscreen = true;
 
-    iframe.addEventListener('load', () => {
-      iframe.classList.add('loaded');
-      facade.classList.remove('loading');
-      facade.querySelectorAll('.yt-facade-thumb, .yt-play-btn, .yt-external-link').forEach(el => el.remove());
-    }, { once: true });
+    let finished = false;
+    const finishLoad = () => {
+      if (finished) return;
+      finished = true;
+      setTimeout(() => {
+        iframe.classList.add('loaded');
+        facade.classList.remove('loading');
+        facade.querySelectorAll('.yt-play-btn, .yt-external-link').forEach(el => el.remove());
+        isLoadingVideo = false;
+        processQueue();
+      }, 450);
+    };
+
+    iframe.addEventListener('load', finishLoad, { once: true });
+    setTimeout(finishLoad, 2500);
 
     facade.appendChild(iframe);
+  };
+
+  const enqueueFacade = (facade, muted = true, prioritize = false) => {
+    if (facade.dataset.loaded === '1' || facade.dataset.queued === '1') return;
+    facade.dataset.queued = '1';
+    if (prioritize) {
+      loadQueue.unshift({ facade, muted });
+    } else {
+      loadQueue.push({ facade, muted });
+    }
+    processQueue();
   };
 
   const facadeObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        loadFacade(entry.target, true);
+        enqueueFacade(entry.target, true, false);
         facadeObserver.unobserve(entry.target);
       }
     });
-  }, { rootMargin: '200px 0px', threshold: 0.05 });
+  }, { rootMargin: '0px', threshold: 0.55 });
 
   facades.forEach(facade => {
     const videoId = facade.dataset.videoId;
@@ -315,7 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     facade.addEventListener('click', () => {
       facadeObserver.unobserve(facade);
-      loadFacade(facade, false);
+      enqueueFacade(facade, false, true);
     }, { once: true });
 
     facadeObserver.observe(facade);
